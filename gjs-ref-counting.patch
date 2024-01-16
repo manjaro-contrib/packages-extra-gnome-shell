@@ -1,0 +1,50 @@
+From 4b37f67ba372c604cc146a5dec370c1b7cbc7a6e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Mon, 15 Jan 2024 23:50:21 +0100
+Subject: [PATCH] dbusServices/extensions: Work around gjs ref-counting issue
+
+gjs now special-cases GdkSurface, and releases its native reference
+with destroy() instead of unref().
+
+However that bypasses any refcounting, and disposes the surface
+despite any references held elsewhere (for example by the
+corresponding GtkNative).
+
+Work around this by referencing the surface from JS code while the
+dialog is up, so the wrapper object is kept from garbage collection.
+
+https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/7325
+---
+ js/dbusServices/extensions/extensionsService.js | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/js/dbusServices/extensions/extensionsService.js b/js/dbusServices/extensions/extensionsService.js
+index f3f8f4156d..7d7859a394 100644
+--- a/js/dbusServices/extensions/extensionsService.js
++++ b/js/dbusServices/extensions/extensionsService.js
+@@ -142,11 +142,13 @@ export const ExtensionsService = class extends ServiceImplementation {
+             this._prefsDialog.connect('realize', () => {
+                 let externalWindow = null;
+ 
++                this._prefsDialogSurface = this._prefsDialog.get_surface();
++
+                 if (parentWindow)
+                     externalWindow = Shew.ExternalWindow.new_from_handle(parentWindow);
+ 
+                 if (externalWindow)
+-                    externalWindow.set_parent_of(this._prefsDialog.get_surface());
++                    externalWindow.set_parent_of(this._prefsDialogSurface);
+             });
+ 
+             if (options.modal)
+@@ -154,6 +156,7 @@ export const ExtensionsService = class extends ServiceImplementation {
+ 
+             this._prefsDialog.connect('close-request', () => {
+                 delete this._prefsDialog;
++                delete this._prefsDialogSurface;
+                 this.release();
+                 return false;
+             });
+-- 
+2.43.0
+
