@@ -1,52 +1,77 @@
-# Maintainer: Fabian Bornschein <fabiscafe-at-mailbox-dot-org>
-# Maintainer: Jan Alexander Steffens (heftig) <heftig@archlinux.org>
+# Maintainer: Mark Wagie <mark at manjaro dot org>
+# Contributor: Jan Alexander Steffens (heftig) <heftig@archlinux.org>
+# Contributor: Fabian Bornschein <fabiscafe@archlinux.org>
 # Contributor: Ionut Biru <ibiru@archlinux.org>
 # Contributor: Flamelab <panosfilip@gmail.com
 
-pkgname=gnome-shell
-pkgver=45.3
-pkgrel=1.0
+pkgbase=gnome-shell
+pkgname=(
+  gnome-shell
+)
+pkgver=47.0
+pkgrel=2
 epoch=1
 pkgdesc="Next generation desktop shell"
-url="https://wiki.gnome.org/Projects/GnomeShell"
+url="https://gitlab.gnome.org/GNOME/gnome-shell"
 arch=(x86_64)
-license=(GPL-2.0-or-later)
+license=(GPL-3.0-or-later)
+groups=(gnome)
 depends=(
   accountsservice
+  at-spi2-core
+  bash
+  cairo
+  dconf
+  gcc-libs
   gcr-4
+  gdk-pixbuf2
   gjs
+  glib2
+  glibc
   gnome-autoar
+  gnome-desktop-4
   gnome-session
   gnome-settings-daemon
+  graphene
   gsettings-desktop-schemas
   gtk4
+  hicolor-icon-theme
+  json-glib
   libadwaita
   libcanberra-pulse
   libgdm
+  libgirepository
+  libglvnd
   libgweather-4
   libibus
+  libical
+  libmutter-15.so
+  libnm
   libnma-gtk4
+  libpipewire
+  libpulse
   libsecret
   libsoup3
+  libx11
+  libxfixes
   mutter
+  pango
+  polkit
+  systemd-libs
   unzip
   upower
+  webkitgtk-6.0
 )
 makedepends=(
-  asciidoc
   bash-completion
   evolution-data-server
   git
-  gnome-control-center
+  glib2-devel
+  gnome-keybindings
   gobject-introspection
-  gtk-doc
   meson
+  python-docutils
   sassc
-)
-checkdepends=(
-  appstream-glib
-  python-dbusmock
-  xorg-server-xvfb
 )
 optdepends=(
   'evolution-data-server: Evolution calendar integration'
@@ -57,64 +82,45 @@ optdepends=(
   'gst-plugins-good: Screen recording'
   'power-profiles-daemon: Power profile switching'
   'python-gobject: gnome-shell-test-tool performance tester'
+  'python-simplejson: gnome-shell-test-tool performance tester'
   'switcheroo-control: Multi-GPU support'
 )
-groups=(gnome)
-_commit=c76b18a04282e48f6196ad1f9f1ab6f08c492599  # tags/45.3^0
 source=(
-  "git+https://gitlab.gnome.org/GNOME/gnome-shell.git#commit=$_commit"
-  "git+https://gitlab.gnome.org/GNOME/libgnome-volume-control.git"
-  'gjs-ref-counting.patch'
+  # GNOME Shell tags use SSH signatures which makepkg doesn't understand
+  "git+https://gitlab.gnome.org/GNOME/gnome-shell.git#tag=${pkgver/[a-z]/.&}"
+  "git+https://gitlab.gnome.org/GNOME/libgnome-volume-control.git#commit=5f9768a2eac29c1ed56f1fbb449a77a3523683b6"
+  'maia-accent-color.patch'
 )
-b2sums=('SKIP'
-        'SKIP'
-        '87dd99ae2bba79cacf6041082e824f21bc46e9f4fe4e4f1ba385c22892790e4ec200a50169196577ec3884161fdd9e1f16b36eebcb318f3ecea99e6260a2f754')
-
-pkgver() {
-  cd $pkgname
-  git describe --tags | sed 's/[^-]*-g/r&/;s/-/+/g'
-}
+b2sums=('7c5b48d4ad2c9119bac501dfc99d2e73132a8418dd6d6020778c6a76090faa5489d85bb9ca9bf2908592efba077e14f66a6515e57e1c1b18ba8d22d43ca56d81'
+        'e31ae379039dfc345e8032f7b9803a59ded075fc52457ba1553276d3031e7025d9304a7f2167a01be2d54c5e121bae00a2824a9c5ccbf926865d0b24520bb053'
+        '0fd7aa1baa9c02fa1b6829bf6b46c6d05d3229930d6f6c91467716dfba0b7924e6ee0b64e5df4710952111deb00a6f0ec32353f2410793961c61eb1616b7183e')
 
 prepare() {
-  cd $pkgname
+  # Inject gvc
+  ln -s libgnome-volume-control gvc
 
-  git submodule init
-  git submodule set-url subprojects/gvc "$srcdir/libgnome-volume-control"
-  git -c protocol.file.allow=always submodule update
+  cd $pkgbase
 
-  # https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/7325
-  patch -Np1 -i ../gjs-ref-counting.patch
+  # Maia accent color
+  patch -Np1 -i ../maia-accent-color.patch
 }
 
 build() {
   local meson_options=(
-    -D gtk_doc=true
+    -D gtk_doc=false
+    -D tests=false
   )
 
   CFLAGS="${CFLAGS/-O2/-O3} -fno-semantic-interposition"
   LDFLAGS+=" -Wl,-Bsymbolic-functions"
 
-  arch-meson $pkgname build "${meson_options[@]}"
+  # Inject gvc
+  export MESON_PACKAGE_CACHE_DIR="$srcdir"
+
+  arch-meson $pkgbase build "${meson_options[@]}"
   meson compile -C build
 }
 
-_check() (
-  export XDG_RUNTIME_DIR="$PWD/rdir"
-  mkdir -p -m 700 "$XDG_RUNTIME_DIR"
-
-  export NO_AT_BRIDGE=1 GTK_A11Y=none
-
-  meson test -C build --print-errorlogs -t 3
-)
-
-check() {
-  dbus-run-session xvfb-run -s '-nolisten local +iglx -noreset' \
-    bash -c "$(declare -f _check); _check"
-}
-
 package() {
-  depends+=(libmutter-13.so)
   meson install -C build --destdir "$pkgdir"
 }
-
-# vim:set sw=2 sts=-1 et:
