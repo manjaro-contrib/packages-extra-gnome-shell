@@ -8,7 +8,7 @@ pkgbase=gnome-shell
 pkgname=(
   gnome-shell
 )
-pkgver=47.5
+pkgver=48.0
 pkgrel=1
 epoch=1
 pkgdesc="Next generation desktop shell"
@@ -75,10 +75,12 @@ source=(
   # GNOME Shell tags use SSH signatures which makepkg doesn't understand
   "git+https://gitlab.gnome.org/GNOME/gnome-shell.git#tag=${pkgver/[a-z]/.&}"
   "git+https://gitlab.gnome.org/GNOME/libgnome-volume-control.git#commit=5f9768a2eac29c1ed56f1fbb449a77a3523683b6"
+  "git+https://github.com/ptomato/jasmine-gjs.git#commit=856465dddbd92e82e574891e1ebc79e17d7b708a"
   'maia-accent-color.patch'
 )
-b2sums=('45d16bea720ac7fe1eab287b8a8f5ac314449f8b8ee162c91d8a912ead275a1650919e220f398278ae9f91dfaeaa246205381a78b1816cfc3ac79ce068ba7f6c'
+b2sums=('8c399191765672c682a4288a8a6450871938588870fa177ffbadf26369221af49a85ec3e45ad1ffd00d3d4ee4b93e4076bb16ff40b7fcd98531f8365d3f9ee2b'
         'e31ae379039dfc345e8032f7b9803a59ded075fc52457ba1553276d3031e7025d9304a7f2167a01be2d54c5e121bae00a2824a9c5ccbf926865d0b24520bb053'
+        'ecbbb9ce5895cc1caed2ddef39c70b4768d78ea0a929ea932d4149f923f92650973cdaefc2aacc9063f2ccf4ec965b57a9698a286f9a6561e39ce2e579ae4522'
         '0fd7aa1baa9c02fa1b6829bf6b46c6d05d3229930d6f6c91467716dfba0b7924e6ee0b64e5df4710952111deb00a6f0ec32353f2410793961c61eb1616b7183e')
 
 prepare() {
@@ -100,7 +102,7 @@ build() {
   CFLAGS="${CFLAGS/-O2/-O3} -fno-semantic-interposition"
   LDFLAGS+=" -Wl,-Bsymbolic-functions"
 
-  # Inject gvc
+  # Inject subprojects
   export MESON_PACKAGE_CACHE_DIR="$srcdir"
 
   arch-meson $pkgbase build "${meson_options[@]}"
@@ -108,7 +110,7 @@ build() {
 }
 
 package_gnome-shell() {
-  depends+=(libmutter-15.so)
+  depends+=(libmutter-16.so)
   optdepends=(
     'evolution-data-server: Evolution calendar integration'
     'gnome-bluetooth-3.0: Bluetooth support'
