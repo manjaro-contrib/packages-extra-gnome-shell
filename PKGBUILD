@@ -8,7 +8,7 @@ pkgbase=gnome-shell
 pkgname=(
   gnome-shell
 )
-pkgver=48.3
+pkgver=48.4
 pkgrel=1
 epoch=1
 pkgdesc="Next generation desktop shell"
@@ -78,7 +78,7 @@ source=(
   "git+https://github.com/ptomato/jasmine-gjs.git#commit=856465dddbd92e82e574891e1ebc79e17d7b708a"
   'maia-accent-color.patch'
 )
-b2sums=('2833ce34042c7a395ec02f75cc856c510c42ed358d9099311ae89962d177f6d0c52017bfc3d402d19484cde3a045c38aa2ba3ddc1a304668fca449c79be3ecd5'
+b2sums=('8e56af83920bc1eb5b530fc477daf7f940c38814b69e439972d33fbbc9d2b5ca5733ffa062be0c50103cbd134b364eb4c06df6d3a67bf33eed4d97476874e6ab'
         'e31ae379039dfc345e8032f7b9803a59ded075fc52457ba1553276d3031e7025d9304a7f2167a01be2d54c5e121bae00a2824a9c5ccbf926865d0b24520bb053'
         'ecbbb9ce5895cc1caed2ddef39c70b4768d78ea0a929ea932d4149f923f92650973cdaefc2aacc9063f2ccf4ec965b57a9698a286f9a6561e39ce2e579ae4522'
         '0fd7aa1baa9c02fa1b6829bf6b46c6d05d3229930d6f6c91467716dfba0b7924e6ee0b64e5df4710952111deb00a6f0ec32353f2410793961c61eb1616b7183e')
