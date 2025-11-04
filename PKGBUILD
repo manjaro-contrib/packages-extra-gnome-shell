@@ -9,7 +9,7 @@ pkgname=(
   gnome-shell
 )
 pkgver=49.1
-pkgrel=1
+pkgrel=2
 epoch=1
 pkgdesc="Next generation desktop shell"
 url="https://gitlab.gnome.org/GNOME/gnome-shell"
@@ -91,6 +91,11 @@ prepare() {
   ln -s libgnome-volume-control gvc
 
   cd $pkgbase
+
+  # Fix hang on keyboard layout switch
+  # https://gitlab.archlinux.org/archlinux/packaging/packages/gnome-shell/-/issues/13
+  # https://gitlab.gnome.org/GNOME/gnome-shell/-/merge_requests/3939
+  git cherry-pick -n d6123a003afc9665e7b0067a46dc93b19ea52c07
 
   # Maia accent color
   patch -Np1 -i ../maia-accent-color.patch
