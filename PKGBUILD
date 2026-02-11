@@ -7,8 +7,9 @@
 pkgbase=gnome-shell
 pkgname=(
   gnome-shell
+  gnome-shell-docs
 )
-pkgver=49.3
+pkgver=49.4
 pkgrel=1
 epoch=1
 pkgdesc="Next generation desktop shell"
@@ -62,8 +63,10 @@ depends=(
   webkitgtk-6.0
 )
 makedepends=(
+  asciidoc
   bash-completion
   evolution-data-server
+  gi-docgen
   git
   glib2-devel
   gnome-keybindings
@@ -80,7 +83,7 @@ source=(
   "git+https://gitlab.gnome.org/GNOME/libshew.git#commit=ed782477cb5164320ae4f731d49bc5d475ab2a52"
   'maia-accent-color.patch'
 )
-b2sums=('efadee4b14b5d11bec905c25ef8c3c0addefdc55345d9933dffe982ecb3c082fc1036a0a0b4206fe43fa4859ec373fccbad074ff20f3108cf82d970b54eb6f93'
+b2sums=('7e2079dab10382dd2df991504f712d2c1cc6696393990d1041073807fb7cba16fd561f5fda92dd3e974f37c33e41d957a67959c86076de6b9b97923d46358094'
         'e31ae379039dfc345e8032f7b9803a59ded075fc52457ba1553276d3031e7025d9304a7f2167a01be2d54c5e121bae00a2824a9c5ccbf926865d0b24520bb053'
         'ecbbb9ce5895cc1caed2ddef39c70b4768d78ea0a929ea932d4149f923f92650973cdaefc2aacc9063f2ccf4ec965b57a9698a286f9a6561e39ce2e579ae4522'
         'ec120324e4fe90fb8017847e5eda3c0b181b6609b78610b3a61ea106ee4d56d2b3bf243c3bc5d3ddd59fe55bb5ceed4f55b41f09626137027ed1c3e27930d082'
@@ -98,7 +101,7 @@ prepare() {
 
 build() {
   local meson_options=(
-    -D gtk_doc=false
+    -D gtk_doc=true
     -D tests=false
   )
 
@@ -134,4 +137,17 @@ package_gnome-shell() {
 [org.gnome.mutter:GNOME]
 experimental-features=['scale-monitor-framebuffer', 'variable-refresh-rate', 'xwayland-native-scaling']
 END
+
+  mkdir -p doc/usr/share
+  mv {"$pkgdir",doc}/usr/share/doc
 }
+
+package_gnome-shell-docs() {
+  pkgdesc+=" (API documentation)"
+  depends=()
+
+  mv doc/* "$pkgdir"
+}
+
+# vim:set sw=2 sts=-1 et:
+
