@@ -10,7 +10,7 @@ pkgname=(
   gnome-shell-docs
 )
 pkgver=49.4
-pkgrel=1
+pkgrel=2
 epoch=1
 pkgdesc="Next generation desktop shell"
 url="https://gitlab.gnome.org/GNOME/gnome-shell"
@@ -22,7 +22,6 @@ depends=(
   bash
   cairo
   dconf
-  gcc-libs
   gcr-4
   gdk-pixbuf2
   gjs
@@ -40,6 +39,7 @@ depends=(
   json-glib
   libadwaita
   libcanberra-pulse
+  libgcc
   libgdm
   libglvnd
   libgweather-4
