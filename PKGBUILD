@@ -10,7 +10,7 @@ pkgname=(
   gnome-shell-docs
 )
 pkgver=50.1
-pkgrel=1
+pkgrel=2
 epoch=1
 pkgdesc="Next generation desktop shell"
 url="https://gitlab.gnome.org/GNOME/gnome-shell"
@@ -81,12 +81,14 @@ source=(
   "git+https://gitlab.gnome.org/GNOME/libgnome-volume-control.git#commit=d2442f455844e5292cb4a74ffc66ecc8d7595a9f"
   "git+https://github.com/ptomato/jasmine-gjs.git#commit=856465dddbd92e82e574891e1ebc79e17d7b708a"
   "git+https://gitlab.gnome.org/GNOME/libshew.git#commit=d16afc40412b565d2bbecf80335f54a19a978009"
+  'libical-4.patch'
   'maia-accent-color.patch'
 )
 b2sums=('5d766da4ad5201e46abf655082fff8f0b6f0c0bc064ecf9b41c1b37991752df3cb70b923e5692ac2079ad4ffacd567b919aa6fbade04c6a7f36360751909a59f'
         '8995bd33c011045c391169f044a46dbe42c55219d22fc1f52ec360b9cfb63b7b3a91bb07abb0f22ec7da39825a096bfa5fff9a5080d4d3919286156aeac392e5'
         'ecbbb9ce5895cc1caed2ddef39c70b4768d78ea0a929ea932d4149f923f92650973cdaefc2aacc9063f2ccf4ec965b57a9698a286f9a6561e39ce2e579ae4522'
         '7b39ef786d0af34f207c36c078fda5410848a5eceb84509b145184be1dbb994aeb3ffa70cb3de363a8460d59c140aafbdee8f74312cf2971a80cc5d485f1b829'
+        '9c081752a7e0d833b8a45f1ade8dceb392f9ab3d5953de27201c0583b222cf558546848fa050bdba5950506540732c4dd0e0a03e831817608b42d499b63b3142'
         '0fd7aa1baa9c02fa1b6829bf6b46c6d05d3229930d6f6c91467716dfba0b7924e6ee0b64e5df4710952111deb00a6f0ec32353f2410793961c61eb1616b7183e')
 
 prepare() {
@@ -94,6 +96,9 @@ prepare() {
   ln -s libgnome-volume-control gvc
 
   cd $pkgbase
+
+  # Fix build with libical 4
+  patch -p1 -i ../libical-4.patch
 
   # Maia accent color
   patch -Np1 -i ../maia-accent-color.patch
