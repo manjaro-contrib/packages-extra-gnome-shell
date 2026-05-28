@@ -9,8 +9,8 @@ pkgname=(
   gnome-shell
   gnome-shell-docs
 )
-pkgver=50.1
-pkgrel=2
+pkgver=50.2
+pkgrel=1
 epoch=1
 pkgdesc="Next generation desktop shell"
 url="https://gitlab.gnome.org/GNOME/gnome-shell"
@@ -78,17 +78,17 @@ makedepends=(
 source=(
   # GNOME Shell tags use SSH signatures which makepkg doesn't understand
   "git+https://gitlab.gnome.org/GNOME/gnome-shell.git#tag=${pkgver/[a-z]/.&}"
-  "git+https://gitlab.gnome.org/GNOME/libgnome-volume-control.git#commit=d2442f455844e5292cb4a74ffc66ecc8d7595a9f"
+  "git+https://gitlab.gnome.org/GNOME/libgnome-volume-control.git#commit=0a4eda0cdc2deb352bebc70ec697c42af46094e4"
   "git+https://github.com/ptomato/jasmine-gjs.git#commit=856465dddbd92e82e574891e1ebc79e17d7b708a"
   "git+https://gitlab.gnome.org/GNOME/libshew.git#commit=d16afc40412b565d2bbecf80335f54a19a978009"
-  'libical-4.patch'
-  'maia-accent-color.patch'
+  0001-Fix-build-with-libical-4.patch
+  maia-accent-color.patch
 )
-b2sums=('5d766da4ad5201e46abf655082fff8f0b6f0c0bc064ecf9b41c1b37991752df3cb70b923e5692ac2079ad4ffacd567b919aa6fbade04c6a7f36360751909a59f'
-        '8995bd33c011045c391169f044a46dbe42c55219d22fc1f52ec360b9cfb63b7b3a91bb07abb0f22ec7da39825a096bfa5fff9a5080d4d3919286156aeac392e5'
+b2sums=('7b58c5f0b1cd9d0207f7e7d71f4f201b5f0dea23a1c24f6726fd88f38cf5aef7f705d2138274eac16b8d85e6ca889d531c008f87001adfcaba1f2ea555276b26'
+        'b3ff7babceb21522cbdc8f2d11b00fe7c83a820250629f79831b42c4802613aa116a0df58038c76d9948c452c27cd47eca7a0172f06800df571c90f8671c0b6c'
         'ecbbb9ce5895cc1caed2ddef39c70b4768d78ea0a929ea932d4149f923f92650973cdaefc2aacc9063f2ccf4ec965b57a9698a286f9a6561e39ce2e579ae4522'
         '7b39ef786d0af34f207c36c078fda5410848a5eceb84509b145184be1dbb994aeb3ffa70cb3de363a8460d59c140aafbdee8f74312cf2971a80cc5d485f1b829'
-        '9c081752a7e0d833b8a45f1ade8dceb392f9ab3d5953de27201c0583b222cf558546848fa050bdba5950506540732c4dd0e0a03e831817608b42d499b63b3142'
+        'a27041bbe347c4f23bfa6a06f1fd523a907c95ad5c222b5f38fe159912844ae5e885869305ca692c5d668a37bb24ec395128ca097b35a7cda180e1bf0a6de2af'
         '0fd7aa1baa9c02fa1b6829bf6b46c6d05d3229930d6f6c91467716dfba0b7924e6ee0b64e5df4710952111deb00a6f0ec32353f2410793961c61eb1616b7183e')
 
 prepare() {
@@ -96,9 +96,7 @@ prepare() {
   ln -s libgnome-volume-control gvc
 
   cd $pkgbase
-
-  # Fix build with libical 4
-  patch -p1 -i ../libical-4.patch
+  git apply -3 ../0001-Fix-build-with-libical-4.patch
 
   # Maia accent color
   patch -Np1 -i ../maia-accent-color.patch
