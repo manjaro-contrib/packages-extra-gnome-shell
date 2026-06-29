@@ -9,7 +9,7 @@ pkgname=(
   gnome-shell
   gnome-shell-docs
 )
-pkgver=50.2
+pkgver=50.3
 pkgrel=1
 epoch=1
 pkgdesc="Next generation desktop shell"
@@ -84,7 +84,7 @@ source=(
   0001-Fix-build-with-libical-4.patch
   maia-accent-color.patch
 )
-b2sums=('7b58c5f0b1cd9d0207f7e7d71f4f201b5f0dea23a1c24f6726fd88f38cf5aef7f705d2138274eac16b8d85e6ca889d531c008f87001adfcaba1f2ea555276b26'
+b2sums=('d5c662ca6efd2ddc8b005fa6da7116525bb63cb3f082b6cbe9ed50cbc2b1f656f1ceb4a4020c734365f731d3ea22c1b015537aa84c611b0701d0e35e4772beb9'
         'b3ff7babceb21522cbdc8f2d11b00fe7c83a820250629f79831b42c4802613aa116a0df58038c76d9948c452c27cd47eca7a0172f06800df571c90f8671c0b6c'
         'ecbbb9ce5895cc1caed2ddef39c70b4768d78ea0a929ea932d4149f923f92650973cdaefc2aacc9063f2ccf4ec965b57a9698a286f9a6561e39ce2e579ae4522'
         '7b39ef786d0af34f207c36c078fda5410848a5eceb84509b145184be1dbb994aeb3ffa70cb3de363a8460d59c140aafbdee8f74312cf2971a80cc5d485f1b829'
@@ -148,4 +148,3 @@ package_gnome-shell-docs() {
 }
 
 # vim:set sw=2 sts=-1 et:
-
